@@ -1,5 +1,3 @@
-import { preload } from "react-dom";
-
 const frames = {
   cover: { widths: [640, 768, 864], width: 864, height: 1152 },
   colour: { widths: [864], width: 864, height: 1152 },
@@ -19,7 +17,7 @@ type Props = {
   alt: string;
   sizes: string;
   priority?: boolean;
-  /** Load straight away instead of lazily, without the high-priority preload (for an image that can be first on screen at some widths only). */
+  /** Load straight away instead of lazily, at normal priority (for an image that is first on screen at some widths only). */
   eager?: boolean;
   className?: string;
 };
@@ -30,15 +28,6 @@ export function Picture({ name, alt, sizes, priority = false, eager = false, cla
   const last = frame.widths[frame.widths.length - 1];
   if (priority) {
     const avif = frame.widths.map((w) => `${src(w, "avif")} ${w}w`).join(", ");
-    // React 19 hoists this into <head>, so the browser starts the hero image before it has
-    // parsed the inline CSS that sits ahead of the <img> in the body.
-    preload(src(frame.widths[0], "avif"), {
-      as: "image",
-      type: "image/avif",
-      imageSrcSet: avif,
-      imageSizes: sizes,
-      fetchPriority: "high",
-    });
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
