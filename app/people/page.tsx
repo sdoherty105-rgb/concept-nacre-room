@@ -46,7 +46,8 @@ export default function PeoplePage() {
           <p>Best suited to {ione.bestFor.join(", ")}.</p>
         </div>
         <div className="profile-photo">
-          <Picture name={ione.image} alt={ione.alt} sizes="(max-width: 959px) 100vw, 42vw" />
+          {/* Eager: on phones the opener photo is hidden, so this is the first photo on screen. */}
+          <Picture name={ione.image} alt={ione.alt} sizes="(max-width: 959px) 100vw, 42vw" eager />
         </div>
       </article>
 
