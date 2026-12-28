@@ -1,18 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { contents } from "@/lib/issue";
+
+const subscribeNoop = () => () => {};
 
 export function ContentsMenu() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
-  const [ready, setReady] = useState(false);
+  // False during the server render and hydration, true once running in the browser.
+  const ready = useSyncExternalStore(subscribeNoop, () => true, () => false);
   // Set when the overlay closes because a contents line was chosen. Focus then follows the
   // reader to the page they picked instead of jumping back to the Menu button at the top.
   const followLink = useRef<string | null>(null);
-
-  useEffect(() => setReady(true), []);
 
   if (!ready) {
     return (

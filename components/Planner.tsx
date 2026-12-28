@@ -27,6 +27,13 @@ const useTodayInPerth = () =>
     () => "",
   );
 
+const useUrlService = () =>
+  useSyncExternalStore(
+    subscribeNoop,
+    () => new URLSearchParams(window.location.search).get("service"),
+    () => null,
+  );
+
 export function Planner() {
   const { selection, summary, chooseService, toggleAddOn, reset } = usePlanner();
   const hydrated = useHydrated();
@@ -40,17 +47,29 @@ export function Planner() {
   const errorRef = useRef<HTMLDivElement>(null);
   const firstFocus = useRef(true);
   const booted = useRef(false);
+  const [bootedService, setBootedService] = useState<string | null>(null);
+  const urlServiceId = useUrlService();
+
+  // A ?service= link opens the planner at that ritual, once. Local step and category are set
+  // during render (React's "adjust state while rendering" pattern) when the URL value first
+  // appears; after a client-side navigation it can arrive one render late, so wait for it rather
+  // than reading it only on the first render. The shared selection lives in PlannerProvider, so
+  // it is updated from an effect.
+  if (urlServiceId && bootedService === null) {
+    setBootedService(urlServiceId);
+    const service = findService(urlServiceId);
+    if (service) {
+      setCategory(service.category);
+      setStep(1);
+    }
+  }
 
   useEffect(() => {
-    if (booted.current) return;
+    if (booted.current || !urlServiceId) return;
     booted.current = true;
-    const id = new URLSearchParams(window.location.search).get("service");
-    const service = findService(id);
-    if (!service) return;
-    chooseService(service.id);
-    setCategory(service.category);
-    setStep(1);
-  }, [chooseService]);
+    const service = findService(urlServiceId);
+    if (service) chooseService(service.id);
+  }, [urlServiceId, chooseService]);
 
   useEffect(() => {
     if (firstFocus.current) {

@@ -17,10 +17,12 @@ type Props = {
   alt: string;
   sizes: string;
   priority?: boolean;
+  /** Load straight away instead of lazily, at normal priority (for an image that is first on screen at some widths only). */
+  eager?: boolean;
   className?: string;
 };
 
-export function Picture({ name, alt, sizes, priority = false, className }: Props) {
+export function Picture({ name, alt, sizes, priority = false, eager = false, className }: Props) {
   const frame = frames[name];
   const src = (width: number, ext: string) => `/media/${name}-${width}.${ext}`;
   const last = frame.widths[frame.widths.length - 1];
@@ -53,8 +55,8 @@ export function Picture({ name, alt, sizes, priority = false, className }: Props
         height={frame.height}
         sizes={sizes}
         decoding="async"
-        fetchPriority={priority ? "high" : "low"}
-        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : eager ? "auto" : "low"}
+        loading={priority || eager ? "eager" : "lazy"}
       />
     </picture>
   );
